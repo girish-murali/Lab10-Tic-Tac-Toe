@@ -1,0 +1,154 @@
+import java.util.Scanner;
+
+public class TicTacToe {
+    private static final int ROW_COUNT = 3;
+    private static final int COL_COUNT = 3;
+    // The 2D array for the board
+    private static char[][] board = new char[ROW_COUNT][COL_COUNT];
+    private static char currentPlayer = 'X';
+    private static int moveCount = 0;
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        boolean playAgain = true;
+
+        System.out.println("Welcome to Console Tic Tac Toe!");
+
+        while (playAgain) {
+            clearBoard(); // Step 1: Initialize the board
+            currentPlayer = 'X';
+            moveCount = 0;
+            boolean gameOver = false;
+
+            while (!gameOver) {
+                displayBoard(); // Step 2: Display the board
+
+                // Get valid move and record it
+                getMove(in);
+
+                // Check for win/tie
+                moveCount++;
+                if (isWin(currentPlayer)) {
+                    displayBoard();
+                    System.out.println("\n*** Player " + currentPlayer + " wins! ***");
+                    gameOver = true;
+                } else if (isTie()) {
+                    displayBoard();
+                    System.out.println("\n*** Game is a Tie! ***");
+                    gameOver = true;
+                }
+
+                // Toggle player if game is still running
+                if (!gameOver) {
+                    togglePlayer(); // Step 9: Toggle player
+                }
+            }
+
+            // Step 8: Prompt to play again
+            playAgain = SafeInput.getYesNoConfirm(in, "Do you want to play again (Y/N)?");
+        }
+
+        System.out.println("Thanks for playing!");
+        in.close(); // Close the Scanner when the program exits
+    }
+
+    // --- Private Static Helper Methods ---
+
+    /** Clears the board by setting all spaces to ' '. */
+    private static void clearBoard() {
+        for (int i = 0; i < ROW_COUNT; i++) {
+            for (int j = 0; j < COL_COUNT; j++) {
+                board[i][j] = ' ';
+            }
+        }
+    }
+
+    /** Prints the current state of the board to the console. */
+    private static void displayBoard() {
+        System.out.println("\n-------------");
+        for (int i = 0; i < ROW_COUNT; i++) {
+            System.out.print("|");
+            for (int j = 0; j < COL_COUNT; j++) {
+                // Display ' ' if empty, 'X' or 'O' if played
+                System.out.print(" " + board[i][j] + " |");
+            }
+            System.out.println();
+            System.out.println("-------------");
+        }
+    }
+
+    /** Prompts the current player for a move and ensures it is valid. */
+    private static void getMove(Scanner in) {
+        boolean done = false;
+        int row, col;
+
+        do {
+            System.out.println("\nPlayer " + currentPlayer + "'s turn.");
+            // Use SafeInput for ranged input (1-3 for row/col)
+            row = SafeInput.getRangedInt(in, "Enter row coordinate (1-3)", 1, 3);
+            col = SafeInput.getRangedInt(in, "Enter column coordinate (1-3)", 1, 3);
+
+            // Convert 1-3 coordinates to 0-2 array indices
+            int rowIdx = row - 1;
+            int colIdx = col - 1;
+
+            if (board[rowIdx][colIdx] == ' ') {
+                // Record the valid move
+                board[rowIdx][colIdx] = currentPlayer;
+                done = true;
+            } else {
+                // Invalid move re-prompt (required for a screenshot)
+                System.out.println("That space is already taken. Please choose an empty space.");
+            }
+        } while (!done);
+    }
+
+    /** Switches the current player. */
+    private static void togglePlayer() {
+        currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
+    }
+
+    /** Checks if the game is a tie (board is full and no winner). */
+    private static boolean isTie() {
+        // A tie can only occur if the board is full (9 moves) and there is no winner.
+        return moveCount == 9 && !isWin('X') && !isWin('O');
+    }
+
+    /** Checks if the current player has won the game. */
+    private static boolean isWin(char player) {
+        return checkRowsForWin(player) || checkColsForWin(player) || checkDiagonalsForWin(player);
+    }
+
+    /** Checks for a win across all rows. */
+    private static boolean checkRowsForWin(char player) {
+        for (int i = 0; i < ROW_COUNT; i++) {
+            if (board[i][0] == player && board[i][1] == player && board[i][2] == player) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Checks for a win down all columns. */
+    private static boolean checkColsForWin(char player) {
+        for (int j = 0; j < COL_COUNT; j++) {
+            if (board[0][j] == player && board[1][j] == player && board[2][j] == player) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Checks for a win across both diagonals. */
+    private static boolean checkDiagonalsForWin(char player) {
+        // Check 0,0 -> 2,2 diagonal
+        if (board[0][0] == player && board[1][1] == player && board[2][2] == player) {
+            return true;
+        }
+        // Check 0,2 -> 2,0 diagonal
+        if (board[0][2] == player && board[1][1] == player && board[2][0] == player) {
+            return true;
+        }
+        return false;
+    }
+}
